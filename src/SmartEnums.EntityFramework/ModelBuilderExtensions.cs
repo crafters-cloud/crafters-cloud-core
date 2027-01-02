@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using SmartEnum.EFCore;
+using Ardalis.SmartEnum.EFCore;
 
 namespace CraftersCloud.Core.SmartEnums.EntityFramework;
 

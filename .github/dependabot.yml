@@ -13,6 +13,9 @@ updates:
       # MediatR 13+ is commercially licensed; 12.5.0 is the last Apache-2.0 release
       - dependency-name: MediatR
         versions: [">=13.0.0"]
+      # SmartEnum 9.0.0 is the last MIT release; later versions need a commercial license
+      - dependency-name: "Ardalis.SmartEnum*"
+        versions: [">9.0.0"]
       # Verify 33+ fails the build without a sponsorship declaration (SponsorCheck)
       - dependency-name: Verify
         versions: [">=33.0.0"]
