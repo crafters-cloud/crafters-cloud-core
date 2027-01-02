@@ -2,6 +2,21 @@
 
 Newest first. Open work is in [BACKLOG.md](BACKLOG.md).
 
+### CORE-013 Redesign the `Result` types with union types
+
+Completed: 2027-01-02 · PR #38 (first reviewed as #24)
+
+Reworked the `Result` types with C# 15 unions. Decided 2026-11-24 (see also Milan Jovanović, "Can C# 15 Union Types Replace the Result Pattern?"):
+
+1. Core ships `QueryResult<T>(T, NotFoundResult)`, `CreateResult<T>(CreatedResult<T>, BadRequestResult)`, `UpdateResult(NoContentResult, NotFoundResult, BadRequestResult)` and `CommandResult<T, TError>(T, TError, BadRequestResult)` for use cases with their own failure records. Apps can declare their own unions.
+2. Case types keep their `*Result` names (no clash with ASP.NET `HttpResults`) and become sealed records. Drop `IResult`, `IValueResult<T>`, `IErrorResult<T>` and `SuccessResult<T>`; keep the `Result.*` factory.
+3. `BadRequestResult` carries a core-owned `ValidationError(PropertyName, Message, Code?)`; FluentValidation leaves `Core` and stays in `Core.MediatR` and `AspNetCore`.
+4. Remove OneOf completely. `ValidationBehavior` builds the `BadRequestResult` case through the union's constructor (`IUnion`).
+5. `Core.AspNetCore` ships `ToMinimalApiResult` helpers for the three standard unions; endpoints `switch` over `CommandResult<T, TError>` themselves.
+6. Caching: a JSON converter makes unions round-trip through the distributed cache. Failure cases are not cached by default; configuration (`DefaultFailureCases`, per entry `FailureCases`) can cache them per query type with their own expiration.
+
+Breaking for consumers, will ship in 4.0.0; the reference architecture migration is RA-016.
+
 ### CORE-012 4.0.0: move to .NET 11
 
 Completed: 2027-01-02 · PR #23

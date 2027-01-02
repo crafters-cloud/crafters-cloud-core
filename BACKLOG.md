@@ -16,24 +16,9 @@ Added: 2026-11-22
 
 Release `3.1.0` stable on .NET 10 with the dependency fixes only. Consumers of 3.1.0-preview.3 currently get vulnerable transitive packages, and stable-only consumers are still on 3.0.2 (.NET 9, out of support).
 
-Status: `v3.1.0` and `v3.1.1` are on MyGet only. nuget.org rejects the API key (403), also after the secret was updated on 2026-11-29. `main` is on .NET 11 now, so 3.1.x is released from the `release-3.1` branch. To finish: fix the key, merge PR #39 (vulnerable YamlDotNet) into `release-3.1`, tag `v3.1.2` there.
+Status: `v3.1.0` and `v3.1.1` are on MyGet only, because nuget.org rejected the API key. `main` is on .NET 11 now, so 3.1.x is released from the `release-3.1` branch. The YamlDotNet fix is merged there (PR #39), and publishing moves to trusted publishing, without an API key. To finish: merge the trusted publishing PR into `release-3.1`, tag `v3.1.2` there, then delete the old API key and its secret.
 
 ## Medium
-
-### CORE-013 Redesign the `Result` types with union types
-
-Added: 2026-11-22
-
-After CORE-012, rework the `Result` types with C# 15 unions. Decided 2026-11-24 (see also Milan Jovanović, "Can C# 15 Union Types Replace the Result Pattern?"):
-
-1. Core ships `QueryResult<T>(T, NotFoundResult)`, `CreateResult<T>(CreatedResult<T>, BadRequestResult)`, `UpdateResult(NoContentResult, NotFoundResult, BadRequestResult)` and `CommandResult<T, TError>(T, TError, BadRequestResult)` for use cases with their own failure records. Apps can declare their own unions.
-2. Case types keep their `*Result` names (no clash with ASP.NET `HttpResults`) and become sealed records. Drop `IResult`, `IValueResult<T>`, `IErrorResult<T>` and `SuccessResult<T>`; keep the `Result.*` factory.
-3. `BadRequestResult` carries a core-owned `ValidationError(PropertyName, Message, Code?)`; FluentValidation leaves `Core` and stays in `Core.MediatR` and `AspNetCore`.
-4. Remove OneOf completely. `ValidationBehavior` builds the `BadRequestResult` case through the union's constructor (`IUnion`).
-5. `Core.AspNetCore` ships `ToMinimalApiResult` helpers for the three standard unions; endpoints `switch` over `CommandResult<T, TError>` themselves.
-6. Caching: a JSON converter makes unions round-trip through the distributed cache. Failure cases are not cached by default; configuration (`DefaultFailureCases`, per entry `FailureCases`) can cache them per query type with their own expiration.
-
-Status: PR #38 to `main`. PR #24 was merged into `feat/net11` after #23 had already been merged, so it did not reach `main`. Merge #37 (YamlDotNet) first. Breaking for consumers; the reference architecture migration is RA-016.
 
 ### CORE-005 Create GitHub Releases on `v*` tags
 

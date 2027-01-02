@@ -14,6 +14,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -26,24 +28,48 @@ jobs:
       - name: Build and Test
         run: ./build.ps1
         shell: pwsh
-      - name: Push to MyGet
-        # MyGet is only a faster preview feed; its failure must not block NuGet
-        continue-on-error: true
-        if: github.ref == 'refs/heads/release' || startsWith(github.ref, 'refs/tags/v')
-        env:
-          NUGET_URL: https://www.myget.org/F/crafters-cloud/api/v3/index.json
-          NUGET_API_KEY: ${{ secrets.MYGET_CRAFTERS_CLOUD_CORE_CI_API_KEY }}
-        run: ./push.ps1
-        shell: pwsh
-      - name: Push to NuGet
-        if: github.ref == 'refs/heads/release' || startsWith(github.ref, 'refs/tags/v')
-        env:
-          NUGET_URL: https://api.nuget.org/v3/index.json
-          NUGET_API_KEY: ${{ secrets.NUGET_CRAFTERS_CLOUD_CORE_CI_API_KEY }}
-        run: ./push.ps1
-        shell: pwsh
       - name: Artifacts
         uses: actions/upload-artifact@v7
         with:
           name: artifacts
           path: artifacts/**/*
+  publish:
+    # Separate job, so that only releases (not PR or branch builds) can get a NuGet key
+    if: github.ref == 'refs/heads/release' || startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # NuGet trusted publishing
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup dotnet
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: artifacts
+          path: artifacts
+      - name: Push to MyGet
+        # MyGet is only a faster preview feed; its failure must not block NuGet
+        continue-on-error: true
+        env:
+          NUGET_URL: https://www.myget.org/F/crafters-cloud/api/v3/index.json
+          NUGET_API_KEY: ${{ secrets.MYGET_CRAFTERS_CLOUD_CORE_CI_API_KEY }}
+        run: ./push.ps1
+        shell: pwsh
+      - name: NuGet login
+        # Exchanges the GitHub OIDC token for a key that is valid for 1 hour (trusted publishing policy on nuget.org)
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: zsrdjan
+      - name: Push to NuGet
+        env:
+          NUGET_URL: https://api.nuget.org/v3/index.json
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: ./push.ps1
+        shell: pwsh
