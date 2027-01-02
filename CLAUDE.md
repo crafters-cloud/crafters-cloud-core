@@ -17,7 +17,7 @@ dotnet test --filter "Name=GetValue"           # one test method
 ./build.ps1                                    # what CI runs: clean, Release build, test, pack IsPackable projects into ./artifacts
 ```
 
-CI (`.github/workflows/ci.yml`) runs `build.ps1` on every push; pushes to `release` or `v*` tags also publish to MyGet and NuGet via `push.ps1`.
+CI (`.github/workflows/ci.yml`) runs `build.ps1` on every push; pushes to `release` or `v*` tags also publish to MyGet and NuGet via `push.ps1`. That happens in a separate `publish` job, which gets a short-lived NuGet key through trusted publishing (policy on nuget.org, tied to this repo and `ci.yml`), so there is no NuGet API key secret.
 
 ## Backlog
 
