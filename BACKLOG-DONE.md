@@ -2,6 +2,12 @@
 
 Newest first. Open work is in [BACKLOG.md](BACKLOG.md).
 
+### CORE-002 Release stable 3.1
+
+Completed: 2027-01-02 · Tag `v3.1.2` · PRs #39, #41
+
+The first stable 3.1 release on nuget.org is 3.1.2, on .NET 10 and without the vulnerable dependencies. 3.1.0 and 3.1.1 are on MyGet only, because nuget.org rejected the API key; releases now use trusted publishing instead. 3.1.x is released from the `release-3.1` branch.
+
 ### CORE-013 Redesign the `Result` types with union types
 
 Completed: 2027-01-02 · PR #38 (first reviewed as #24)

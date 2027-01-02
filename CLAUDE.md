@@ -31,7 +31,7 @@ Open work is tracked in `BACKLOG.md` (grouped High/Medium/Low, `CORE-nnn` IDs); 
 - Versioning is via MinVer from git tags with prefix `v` (no version in project files).
 - Only projects with `<IsPackable>true</IsPackable>` get packed.
 - NuGet audit runs on restore, so a vulnerable transitive package fails the build (NU1902/NU1903) — fix by bumping the package that pulls it in.
-- Deliberately pinned versions (also encoded as Dependabot ignores in `.github/dependabot.yml`): **MediatR 12.5.0** (13+ is commercially licensed), **Verify 32.x** (33+ adds a buildTransitive SponsorCheck that fails builds — and `Tests.Shared` would propagate it to consumers), **Microsoft.CodeAnalysis.CSharp 5.0.0** (a source generator can't reference a newer Roslyn than the consumer's SDK ships).
+- Deliberately pinned versions (also encoded as Dependabot ignores in `.github/dependabot.yml`): **MediatR 12.5.0** (13+ is commercially licensed), **Ardalis.SmartEnum 9.0.0** (the last MIT release; later versions are commercially licensed), **Verify 32.x** (33+ adds a buildTransitive SponsorCheck that fails builds — and `Tests.Shared` would propagate it to consumers), **Microsoft.CodeAnalysis.CSharp 5.0.0** (a source generator can't reference a newer Roslyn than the consumer's SDK ships).
 - SourceLink comes from the .NET SDK itself; don't add `Microsoft.SourceLink.GitHub`.
 - `JetBrains.Annotations` is globally imported; public API types are typically marked `[PublicAPI]`, DI/reflection-activated types `[UsedImplicitly]`.
 
