@@ -10,13 +10,7 @@ Open work for `crafters-cloud-core`. Completed items are in [BACKLOG-DONE.md](BA
 
 ## High
 
-### CORE-002 Release stable 3.1.0
-
-Added: 2026-11-22
-
-Release `3.1.0` stable on .NET 10 with the dependency fixes only. Consumers of 3.1.0-preview.3 currently get vulnerable transitive packages, and stable-only consumers are still on 3.0.2 (.NET 9, out of support).
-
-Status: `v3.1.0` and `v3.1.1` are on MyGet only, because nuget.org rejected the API key. `main` is on .NET 11 now, so 3.1.x is released from the `release-3.1` branch. The YamlDotNet fix is merged there (PR #39), and publishing moves to trusted publishing, without an API key. To finish: merge the trusted publishing PR into `release-3.1`, tag `v3.1.2` there, then delete the old API key and its secret.
+Nothing at the moment.
 
 ## Medium
 
