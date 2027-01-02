@@ -11,6 +11,8 @@
 
   <ItemGroup>
     <PackageReference Include="NSwag.AspNetCore" />
+    <!-- NSwag brings in a vulnerable version (GHSA-r5w3-c3gf-w53h); remove once it no longer does -->
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
   <ItemGroup>
