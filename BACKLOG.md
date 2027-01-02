@@ -16,23 +16,9 @@ Added: 2026-11-22
 
 Release `3.1.0` stable on .NET 10 with the dependency fixes only. Consumers of 3.1.0-preview.3 currently get vulnerable transitive packages, and stable-only consumers are still on 3.0.2 (.NET 9, out of support).
 
-Status: `v3.1.0` is tagged and on MyGet, but not on NuGet: the push failed because the NuGet API key expired. To finish: create a new key on nuget.org, update the `NUGET_CRAFTERS_CLOUD_CORE_CI_API_KEY` secret, merge CORE-003, tag `v3.1.1`.
-
-### CORE-003 A MyGet failure must not block the NuGet push
-
-Added: 2026-11-22 · PR #22
-
-In `ci.yml`, "Push to NuGet" is skipped when "Push to MyGet" fails, and `push.ps1` fails on versions already on the feed, so a release can't be re-run. Keep MyGet (it gets packages out faster), but let its step fail without blocking NuGet, and push with `--skip-duplicate`. Blocks CORE-002.
+Status: `v3.1.0` and `v3.1.1` are on MyGet only. nuget.org rejects the API key (403), also after the secret was updated on 2026-11-29. `main` is on .NET 11 now, so 3.1.x is released from the `release-3.1` branch. To finish: fix the key, merge PR #39 (vulnerable YamlDotNet) into `release-3.1`, tag `v3.1.2` there.
 
 ## Medium
-
-### CORE-012 4.0.0: move to .NET 11
-
-Added: 2026-11-22
-
-Target `net11.0` only (no multi-targeting; .NET 10 users stay on 3.1.x). One upgrade covering .NET 11 / C# 15, EF Core 11, Aspire 17 and the other new major versions. Breaking change, hence 4.0.0.
-
-Status: draft PR #23 (no code changes needed). Merge only after `v3.1.1` is tagged from `main` (CORE-002).
 
 ### CORE-013 Redesign the `Result` types with union types
 
@@ -47,7 +33,7 @@ After CORE-012, rework the `Result` types with C# 15 unions. Decided 2026-11-24 
 5. `Core.AspNetCore` ships `ToMinimalApiResult` helpers for the three standard unions; endpoints `switch` over `CommandResult<T, TError>` themselves.
 6. Caching: a JSON converter makes unions round-trip through the distributed cache. Failure cases are not cached by default; configuration (`DefaultFailureCases`, per entry `FailureCases`) can cache them per query type with their own expiration.
 
-Status: implemented in draft PR #24 (stacked on #23). Breaking for consumers; the reference architecture migration is RA-016. Merge after #23, then retarget #24 to `main` so CI runs.
+Status: PR #38 to `main`. PR #24 was merged into `feat/net11` after #23 had already been merged, so it did not reach `main`. Merge #37 (YamlDotNet) first. Breaking for consumers; the reference architecture migration is RA-016.
 
 ### CORE-005 Create GitHub Releases on `v*` tags
 
