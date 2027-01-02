@@ -2,6 +2,18 @@
 
 Newest first. Open work is in [BACKLOG.md](BACKLOG.md).
 
+### CORE-012 4.0.0: move to .NET 11
+
+Completed: 2027-01-02 · PR #23
+
+`main` targets `net11.0` only, with EF Core 11 and Aspire 17. 4.0.0 is not released yet; .NET 10 users stay on 3.1.x (`release-3.1` branch).
+
+### CORE-003 A MyGet failure must not block the NuGet push
+
+Completed: 2026-11-30 · PR #22
+
+The MyGet step can fail without blocking NuGet, and `push.ps1` uses `--skip-duplicate`, so a release can be re-run.
+
 ### CORE-001 Fix vulnerable dependencies
 
 Completed: 2026-11-22 · PR #21
